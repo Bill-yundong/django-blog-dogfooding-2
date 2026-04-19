@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django_blog_it.models import (BlogUser, Category, Tag, Article, 
                                      Comment, Like, Favorite, Follow, UserProfile)
-from django_blog_it.forms import CategoryForm, ArticleForm
+from django_blog_it.forms import CategoryForm, ArticleForm, UserProfileForm
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib.auth.decorators import login_required
 from django.http.response import JsonResponse
@@ -537,18 +537,29 @@ def edit_profile(request):
     profile, created = UserProfile.objects.get_or_create(user=request.user)
     
     if request.method == 'POST':
-        profile.bio = request.POST.get('bio', '')
-        profile.website = request.POST.get('website', '')
-        profile.location = request.POST.get('location', '')
-        birth_date = request.POST.get('birth_date')
-        if birth_date:
-            profile.birth_date = birth_date
-        if request.FILES.get('avatar'):
-            profile.avatar = request.FILES['avatar']
-        profile.save()
-        return redirect('django_blog_it:user_profile', username=request.user.username)
+        form = UserProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect('django_blog_it:user_profile', username=request.user.username)
+        else:
+            errors = []
+            error_fields = []
+            for field, field_errors in form.errors.items():
+                for error in field_errors:
+                    errors.append(error)
+                error_fields.append(field)
+            return render(request, 'django_blog_it/user/edit_profile.html', {
+                'profile': profile,
+                'form': form,
+                'errors': errors,
+                'error_fields': error_fields
+            })
     
-    return render(request, 'django_blog_it/user/edit_profile.html', {'profile': profile})
+    form = UserProfileForm(instance=profile)
+    return render(request, 'django_blog_it/user/edit_profile.html', {
+        'profile': profile,
+        'form': form
+    })
 
 
 @login_required
