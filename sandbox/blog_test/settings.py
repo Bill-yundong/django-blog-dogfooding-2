@@ -11,9 +11,12 @@ https://docs.djangoproject.com/en/1.9/ref/settings/
 """
 
 import os
+import sys
 
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOCAL_APP_PATH = os.path.join(BASE_DIR, '..', 'django_blog_it')
+if LOCAL_APP_PATH not in sys.path:
+    sys.path.insert(0, os.path.dirname(LOCAL_APP_PATH))
 
 
 # Quick-start development settings - unsuitable for production
