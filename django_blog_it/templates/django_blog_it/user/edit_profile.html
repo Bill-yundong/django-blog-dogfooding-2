@@ -33,17 +33,17 @@
         
         <div class="form-group {% if 'bio' in error_fields %}has-error{% endif %}">
             <label for="bio">个人简介 <span style="color: #e74c3c; font-weight: bold;">*</span></label>
-            <textarea id="bio" name="bio" rows="4" placeholder="介绍一下自己...">{{ profile.bio }}</textarea>
+            <textarea id="bio" name="bio" rows="4" placeholder="介绍一下自己...">{% if form and form.bio.value %}{{ form.bio.value }}{% else %}{{ profile.bio }}{% endif %}</textarea>
         </div>
         
         <div class="form-group {% if 'location' in error_fields %}has-error{% endif %}">
             <label for="location">所在地 <span style="color: #e74c3c; font-weight: bold;">*</span></label>
-            <input type="text" id="location" name="location" value="{{ profile.location }}" placeholder="例如：北京">
+            <input type="text" id="location" name="location" value="{% if form and form.location.value %}{{ form.location.value }}{% else %}{{ profile.location }}{% endif %}" placeholder="例如：北京">
         </div>
         
         <div class="form-group">
             <label for="website">个人网站</label>
-            <input type="url" id="website" name="website" value="{{ profile.website }}" placeholder="https://example.com">
+            <input type="url" id="website" name="website" value="{% if form and form.website.value %}{{ form.website.value }}{% else %}{{ profile.website }}{% endif %}" placeholder="https://example.com">
         </div>
         
         <div class="form-actions">
