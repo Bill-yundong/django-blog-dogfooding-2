@@ -537,10 +537,32 @@ def edit_profile(request):
     profile, created = UserProfile.objects.get_or_create(user=request.user)
     
     if request.method == 'POST':
-        profile.bio = request.POST.get('bio', '')
-        profile.website = request.POST.get('website', '')
-        profile.location = request.POST.get('location', '')
+        bio = request.POST.get('bio', '').strip()
+        location = request.POST.get('location', '').strip()
+        website = request.POST.get('website', '')
         birth_date = request.POST.get('birth_date')
+        
+        errors = []
+        error_fields = []
+        
+        if not bio:
+            errors.append('个人简介为必填项，不能为空')
+            error_fields.append('bio')
+        
+        if not location:
+            errors.append('所在地为必填项，不能为空')
+            error_fields.append('location')
+        
+        if errors:
+            return render(request, 'django_blog_it/user/edit_profile.html', {
+                'profile': profile,
+                'errors': errors,
+                'error_fields': error_fields
+            })
+        
+        profile.bio = bio
+        profile.website = website
+        profile.location = location
         if birth_date:
             profile.birth_date = birth_date
         if request.FILES.get('avatar'):
